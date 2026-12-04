@@ -1,41 +1,24 @@
 # 热点选题工作台
 
-在本机浏览器中采集公开热榜和 RSS，生成可审核的选题，按证据和实际用途关联 App，并按批次导出 CSV。普通 AI 版和 Codex 版共用采集与选题规则。
+[**直接下载最新版 ZIP**](https://github.com/gg786103324-star/hot-topic-workbench/releases/latest/download/hot-topic-workbench.zip)
 
-## 下载与启动
+下载并解压整个 ZIP 后，先打开「开始使用.html」。工作台在本机运行，连接公开来源和所选模型。安装 Python 3.9+ 后即可启动，无需安装 Python 第三方依赖，建议使用 3.11+。
 
-将仓库中的 `hot-topic-workbench.zip` 完整解压，打开目录里的「开始使用.html」。需要 Python 3.9 或更新版本，推荐 Python 3.11+。工作台使用 Python 标准库。
-
-| 版本 | macOS 双击启动 | Windows 双击启动 | Linux 或终端 | 默认地址 |
+| 版本 | macOS 双击 | Windows 双击 | Linux 或命令行 | 模型准备 |
 | --- | --- | --- | --- | --- |
-| 普通 AI | `普通AI版.command` | `普通AI版.cmd` | `python3 start.py api` | http://127.0.0.1:8766/ |
-| Codex | `Codex版.command` | `Codex版.cmd` | `python3 start.py codex` | http://127.0.0.1:8767/ |
+| 普通 AI | 普通AI版.command | 普通AI版.cmd | `python3 start.py api` | 默认 DeepSeek，输入自己的 API Key。也可填写兼容 Chat Completions 的接口和模型 |
+| Codex | Codex版.command | Codex版.cmd | `python3 start.py codex` | 使用自己的 Codex CLI 和 ChatGPT 登录，模型及额度以账号可用情况为准 |
 
-从终端启动前先进入解压目录。Windows 可用 `py -3` 代替 `python3`。运行期间请保留启动窗口。端口被占用时，可执行 `python3 start.py api --port 8876`，再打开终端显示的地址。Codex 版将命令中的 `api` 改为 `codex`。macOS 无法双击启动时也可使用终端命令。
+macOS 如提示需确认来源，可在终端进入解压目录运行对应 Python 命令。Codex CLI 可通过 `codex login` 登录，使用 `codex login status` 检查。工作台在 macOS 也会尝试使用已安装的 ChatGPT 桌面端内置 CLI。普通版模型设置中填写 Key 后保存，随后测试连接。也支持环境变量 `DEEPSEEK_API_KEY`，仅官方 DeepSeek API 地址启用该变量。连接返回 401 时检查密钥，402 时检查账户余额，429 时等待限流恢复。安装和登录说明见 [Codex CLI](https://developers.openai.com/codex/cli/) 与 [DeepSeek API](https://api-docs.deepseek.com/)。
 
-## 普通 AI 版配置
+把浏览器停在已打开的页面，点「立即采集」，看采集记录和线索，再点「生成选题批次」。可筛选、采纳并导出当批内容。只需采集时可以先不接模型。关闭启动窗口会停止本机服务。默认地址为 127.0.0.1 的 8766 或 8767，冲突时运行 `python3 start.py api --port 8876` 并使用启动时显示的地址。Windows 可把 `python3` 换成 `py -3`。
 
-1. 在工作台的模型设置中选择 `deepseek`，接口地址填写 `https://api.deepseek.com`。包内默认模型为 `deepseek-chat`，可修改为账号可用的兼容模型。
-2. 输入自己的 API Key，点「保存配置」和「测试连接」。也可在启动工作台的环境中设置 `DEEPSEEK_API_KEY`，此变量只用于官方 DeepSeek 接口。
-3. 连接返回 401 时检查密钥，402 时检查余额，429 时等待限流恢复。其他服务商可填写兼容 Chat Completions 的接口地址、模型名和对应的密钥。
+## 数据与 App 库
 
-[DeepSeek API 官方文档](https://api-docs.deepseek.com/)
+- 两版共用 `data/shared/hot_topics.db`，分别保存模型配置到 `runtime/api` 和 `runtime/codex`。推荐先退出两版程序，再备份或移动数据。不要把 `runtime`、SQLite 库、WAL 或配置发到公开仓库。
+- 首次启动自动建库。包内 App 为演示目录，仅包含公开品牌名称和示例分类、ID。需要真实匹配时，关停后用自己的 CSV 替换 `data/app_catalog.csv`，保留当前列名。启动时按 App ID 导入或更新。同 ID 原记录会更新，移除种子行不会删除已经导入的 App。想用一份全新目录时，请在新的解压目录启动。
+- 默认先采百度热搜、首页、文娱，再采微博的今日热榜转接、今日热榜晚报、今日头条和 RSS。站点可用性随网络和源站变化，单站失败可在采集记录查看。用途与规则见 `docs/工作流与采集规则.md`。
 
-## Codex 版配置
+## 从早期分享包迁移
 
-1. 安装 Codex CLI，运行 `codex login`，用自己的 ChatGPT 账号登录。用 `codex login status` 检查登录状态。macOS 已安装 ChatGPT 桌面端时，工作台也会尝试使用内置 CLI。
-2. 启动 Codex 版，选择当前账号可用的模型，点击「测试连接」。
-3. 生成选题消耗当前账号的 Codex 额度。连接失败时检查 CLI 安装、登录状态、模型权限和额度。
-
-[Codex CLI 官方文档](https://developers.openai.com/codex/cli/)
-
-## 使用流程
-
-1. 点「立即采集」，可在采集记录中查看百度、微博转接榜单、今日热榜晚报、今日头条和 RSS 等启用来源的结果。
-2. 采集完成后，点「生成选题批次」。工作台对近期线索评分，做情绪和适合度过滤、原文研读与 App 匹配。
-3. 按批次查看选题、来源和关联 App，逐条采纳、待定或放弃。
-4. 「导出当前筛选 CSV」沿用选题筛选条件。「导出本批次已采纳」只导出所选批次的采纳项，含批次、标题、关联 App、来源和简介。
-
-两版共用解压目录的 `data/shared/qumiao.db`，模型配置分别写入 `runtime/api` 和 `runtime/codex`。压缩包带有示例 App 目录，可按 `data/app_catalog.example.csv` 的表头创建自己的 `data/app_catalog.csv`，然后重启。详细规则见压缩包里的 `docs/工作流与采集规则.md`。
-
-请将运行时配置、业务数据库、个人 App 目录、导出数据和密钥保留在本机。
+如需保留历史，请先关闭两个版本，备份旧解压目录的业务库，再将旧的 SQLite 数据库复制到新目录的 `data/shared/hot_topics.db`。模型配置可在新目录重新填写。
